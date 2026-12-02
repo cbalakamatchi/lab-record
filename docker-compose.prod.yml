@@ -1,0 +1,33 @@
+# Production setup: HTTPS with Caddy, and the compiler container has NO internet access.
+# Replace OWNER/REPO with your GitHub name and repository (lowercase).
+services:
+  lab:
+    image: ghcr.io/OWNER/REPO:latest
+    restart: unless-stopped
+    networks: [inner]            # inner network only = student code cannot reach the internet
+    environment:
+      PARALLEL: "4"
+      RUN_SECONDS: "5"
+    cpus: 4
+    mem_limit: 4g
+    pids_limit: 2048
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,exec
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    networks: [inner, outer]
+    depends_on: [lab]
+networks:
+  inner:
+    internal: true
+  outer: {}
+volumes:
+  caddy_data: {}

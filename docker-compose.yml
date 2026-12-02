@@ -1,0 +1,16 @@
+services:
+  lab:
+    build: .
+    ports: ["3000:3000"]
+    restart: unless-stopped
+    environment:
+      PARALLEL: "4"          # simultaneous runs (about the number of CPU cores)
+      RUN_SECONDS: "5"       # time limit per program
+    cpus: 4
+    mem_limit: 4g
+    pids_limit: 2048
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,exec  # compiled programs run from here
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
